@@ -1,17 +1,22 @@
 # -*- mode: python ; coding: utf-8 -*-
 import re
+import os
 
 # 从 app.py 读取版本号，自动生成带版本号的 exe 名（如 v1.5.0-网关客户端）
 with open('app.py', encoding='utf-8') as _f:
     _ver = re.search(r'APP_VERSION\s*=\s*"([^"]+)"', _f.read()).group(1)
 EXE_NAME = f'v{_ver}-网关客户端'
 
+# datas 列表（MicrosoftEdgeWebview2Setup.exe 可选，不存在则跳过）
+_datas = [('templates', 'templates'), ('models_meta.json', '.')]
+if os.path.exists('MicrosoftEdgeWebview2Setup.exe'):
+    _datas.append(('MicrosoftEdgeWebview2Setup.exe', '.'))
 
 a = Analysis(
     ['app.py'],
     pathex=[],
     binaries=[],
-    datas=[('templates', 'templates'), ('models_meta.json', '.'), ('MicrosoftEdgeWebview2Setup.exe', '.')],
+    datas=_datas,
     hiddenimports=['pystray._win32', 'PIL', 'PIL._tkinter_finder'],
     hookspath=[],
     hooksconfig={},
